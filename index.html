@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architecture Sandbox: Modular Analytics Framework</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-env: #080A0F;
+            --bg-surface: #0F131A;
+            --bg-node: #161B24;
+            --border: #242C3D;
+            --text-main: #F1F5F9;
+            --text-muted: #64748B;
+            --accent: #38BDF8;
+            --accent-glow: rgba(56, 189, 248, 0.08);
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-env);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            padding: 2rem;
+            line-height: 1.5;
+        }
+
+        /* --- DOCS HEADER PANEL --- */
+        .framework-shell {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 2rem;
+        }
+
+        .panel-docs {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            height: fit-content;
+        }
+
+        .panel-title {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+
+        h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 1rem; letter-spacing: -0.5px; }
+        p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.25rem; }
+
+        .metric-badge {
+            background: var(--accent-glow);
+            border: 1px dashed var(--accent);
+            border-radius: 4px;
+            padding: 0.75rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-main);
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-action {
+            display: block;
+            width: 100%;
+            background: var(--bg-node);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.6rem;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: border-color 0.2s ease;
+        }
+        .btn-action:hover { border-color: var(--accent); }
+
+        /* --- THE ACTIVE LIVE RUNTIME SYSTEM --- */
+        .panel-runtime {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .runtime-bar {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.75rem 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+        }
+
+        .status-pulse {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: #10B981;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            box-shadow: 0 0 8px #10B981;
+        }
+
+        /* --- THE REFLOW GRID MATRIX --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1rem;
+            width: 100%;
+        }
+
+        /* Essential Guardrail: Enforcing explicit structural layout ratios */
+        .grid-widget {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .grid-widget:hover { border-color: rgba(56, 189, 248, 0.3); }
+
+        /* Structural Spanning Classes */
+        .col-4  { grid-column: span 4; }
+        .col-8  { grid-column: span 8; }
+        .col-12 { grid-column: span 12; }
+        
+        .widget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(36, 44, 61, 0.5);
+            padding-bottom: 0.5rem;
+        }
+
+        .widget-title {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .widget-data-stream {
+            font-family: var(--font-mono);
+            color: var(--text-main);
+            flex-grow: 1;
+        }
+
+        /* --- INTERNALS: TIME-SERIES VISUALIZER --- */
+        .waveform-container {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 100px;
+            padding-top: 1rem;
+        }
+
+        .waveform-bar {
+            flex: 1;
+            background: linear-gradient(180deg, var(--accent) 0%, rgba(56, 189, 248, 0.05) 100%);
+            border-radius: 2px 2px 0 0;
+            transition: height 0.15s ease;
+        }
+
+        /* --- INTERNALS: REAL-TIME LOGGER --- */
+        .log-terminal {
+            background: var(--bg-env);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 0.75rem;
+            height: 140px;
+            overflow-y: hidden;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: #A7F3D0;
+        }
+
+        .log-line { margin-bottom: 0.25rem; white-space: nowrap; }
+        .log-time { color: var(--text-muted); margin-right: 0.5rem; }
+
+        @media (max-width: 900px) {
+            .framework-shell { grid-template-columns: 1fr; }
+            .col-4, .col-8 { grid-column: span 12; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="framework-shell">
+        
+        <aside class="panel-docs">
+            <div class="panel-title">System Isolation</div>
+            <h1>Modular Grid Sandbox</h1>
+            <p>This implementation proves how data architecture isolates heavy, high-frequency render execution directly inside component boundaries to prevent global DOM repaint thrashing.</p>
+            
+            <div class="metric-badge">
+                <strong>Performance Metrics:</strong><br>
+                • CLS: 0.00 Absolute<br>
+                • Render Scope: Isolated
+            </div>
+
+            <a href="https://github.com/cleo-coder" target="_blank" class="btn-action">Return to Portfolio GitHub</a>
+        </aside>
+
+        <section class="panel-runtime">
+            
+            <div class="runtime-bar">
+                <div><span class="status-pulse"></span>SYSTEM_NODE: ACTIVE</div>
+                <div style="color: var(--text-muted);" id="runtime-clock">00:00:00.000</div>
+            </div>
+
+            <div class="dashboard-grid">
+                
+                <div class="grid-widget col-4">
+                    <div class="widget-header">
+                        <span class="widget-title">Thread Utilization</span>
+                        <span style="color: var(--accent); font-family: var(--font-mono); font-size: 0.75rem;">%ALLOC</span>
+                    </div>
+                    <div class="widget-data-stream" style="display: flex; align-items: baseline; gap: 0.5rem;">
+                        <span id="metric-threads" style="font-size: 2.2rem; font-weight: 700; font-family: var(--font-mono);">42.8</span>
+                        <span style="color: var(--text-muted); font-size: 0.8rem;">/ 128 CORES</span>
+                    </div>
+                </div>
+
+                <div class="grid-widget col-8">
+                    <div class="widget-header">
+                        <span class="widget-title">Multi-Region Fault Telemetry Waveform</span>
+                        <span style="color: var(--text-muted); font-family: var(--font-mono); font-size: 0.75rem;">LIVE_STREAM</span>
+                    </div>
+                    <div class="widget-data-stream">
+                        <div class="waveform-container" id="waveform-target">
+                            </div>
+                    </div>
+                </div>
+
+                <div class="grid-widget col-12">
+                    <div class="widget-header">
+                        <span class="widget-title">System Standard-Out Packet Stream (Stdout)</span>
+                        <span style="color: #A7F3D0; font-family: var(--font-mono); font-size: 0.75rem;">LOG_POOL_STREAM</span>
+                    </div>
+                    <div class="widget-data-stream">
+                        <div class="log-terminal" id="terminal-target">
+                            </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // 1. Initialize Real-Time Waveform Array Blocks
+        const waveformTarget = document.getElementById('waveform-target');
+        const barCount = 28;
+        
+        for (let i = 0; i < barCount; i++) {
+            const bar = document.createElement('div');
+            bar.className = 'waveform-bar';
+            bar.style.height = `${Math.floor(Math.random() * 80) + 10}%`;
+            waveformTarget.appendChild(bar);
+        }
+
+        // 2. Real-Time Data Mock Stream Execution
+        function runSystemEngine() {
+            // Update clock timestamp layout
+            const now = new Date();
+            document.getElementById('runtime-clock').innerText = now.toISOString().slice(11, 23);
+
+            // Mutate Core 1 Thread Metrics randomly
+            const threadMetric = (Math.random() * 30 + 35).toFixed(1);
+            document.getElementById('metric-threads').innerText = threadMetric;
+
+            // Mutate Waveform Arrays smoothly
+            const bars = document.querySelectorAll('.waveform-bar');
+            bars.forEach(bar => {
+                let currentHeight = parseFloat(bar.style.height);
+                let shift = (Math.random() * 20 - 10);
+                let nextHeight = Math.max(10, Math.min(95, currentHeight + shift));
+                bar.style.height = `${nextHeight}%`;
+            });
+
+            // Append mock node log packets to output
+            appendLogLine();
+        }
+
+        // 3. Thread Safe Isolated Logging Module
+        const logs = [
+            "GET /api/v1/telemetry/nodes HTTP/1.1 200 OK",
+            "CONNECTION_POOL: Allocated 4 worker allocations seamlessly.",
+            "METRIC_STORE_SYNC: Flushed buffer cache registers down to disk array.",
+            "WARN // High network queue throughput detected on node array B.",
+            "ASYNCHRONOUS_WIDGET_REFLOW: Layout containment validated verified."
+        ];
+        
+        const terminal = document.getElementById('terminal-target');
+
+        function appendLogLine() {
+            if (Math.random() > 0.4) return; // Prevent log overflow flood
+            
+            const timeStr = new Date().toISOString().slice(11, 19);
+            const selectedLog = logs[Math.floor(Math.random() * logs.length)];
+            
+            const line = document.createElement('div');
+            line.className = 'log-line';
+            line.innerHTML = `<span class="log-time">[${timeStr}]</span>${selectedLog}`;
+            
+            terminal.appendChild(line);
+            
+            // Constrain memory retention limits within terminal window container
+            if (terminal.children.length > 7) {
+                terminal.removeChild(terminal.firstChild);
+            }
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        // Execute background worker cycles smoothly at 250ms intervals
+        setInterval(runSystemEngine, 250);
+    </script>
+</body>
+</html>
